@@ -244,7 +244,9 @@ class TimeSeriesWriter:
     has_mesh: bool
     mesh_name: str
 
-    def __init__(self, filename: str | os.PathLike[str], data_format: str = "HDF") -> None:
+    def __init__(
+        self, filename: str | os.PathLike[str], data_format: str = "HDF"
+    ) -> None:
         if data_format not in ["XML", "Binary", "HDF"]:
             raise WriteError(
                 "Unknown XDMF data format "
@@ -304,7 +306,12 @@ class TimeSeriesWriter:
         self.cells(cells, grid)
         self.has_mesh = True
 
-    def write_data(self, t, point_data: dict[str, np.ndarray] | None = None, cell_data: dict[str, list[np.ndarray]] | None = None) -> None:
+    def write_data(
+        self,
+        t,
+        point_data: dict[str, np.ndarray] | None = None,
+        cell_data: dict[str, list[np.ndarray]] | None = None,
+    ) -> None:
         cell_data = {} if cell_data is None else cell_data
         # <Grid>
         #   <xi:include xpointer="xpointer(//Grid[@Name=&quot;TimeSeries_phi&quot;]/Grid[1]/*[self::Topology or self::Geometry])" />
