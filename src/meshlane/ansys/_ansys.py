@@ -13,6 +13,7 @@ Files written by older meshlane versions (and by meshio) list the cell nodes in 
 cell sections instead; they are read as such.
 """
 
+from os import PathLike
 import re
 
 import numpy as np
@@ -415,7 +416,7 @@ class _Parser(_FluentMesh):
 _HDF5_SIGNATURE = b"\x89HDF\r\n\x1a\n"
 
 
-def read(filename):
+def read(filename: str | PathLike[str]):
     with open_file(filename, "rb") as f:
         head = f.read(1024)
         if head.startswith(_HDF5_SIGNATURE):

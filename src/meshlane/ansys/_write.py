@@ -24,7 +24,7 @@ from .._common import warn
 from .._exceptions import WriteError
 
 # Fluent face zone types (bc-type of section 13)
-FACE_TYPES = {
+FACE_TYPES: dict[str, int] = {
     "interior": 2,
     "wall": 3,
     "pressure-inlet": 4,
@@ -46,10 +46,10 @@ FACE_TYPES = {
     "outflow": 36,
     "axis": 37,
 }
-CELL_TYPES = ("fluid", "solid")
+CELL_TYPES: tuple[str, ...] = ("fluid", "solid")
 
 # Fluent element types of the cells (section 12)
-_ELEMENT = {
+_ELEMENT: dict[str, int] = {
     "triangle": 1,
     "tetra": 2,
     "quad": 3,
@@ -57,7 +57,8 @@ _ELEMENT = {
     "pyramid": 5,
     "wedge": 6,
 }
-_POLYHEDRON, _POLYGON_2D = 7, 7
+_POLYHEDRON: int = 7
+_POLYGON_2D: int = 7
 
 # outward faces of the regular 3D cells, in meshlane node order
 _OUTWARD = {

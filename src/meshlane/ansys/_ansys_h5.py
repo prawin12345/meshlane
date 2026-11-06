@@ -12,6 +12,9 @@ nodes and two cells, named zones) in HDF5 datasets:
 so the cells are rebuilt from the faces as for .msh files.
 """
 
+from os import PathLike
+
+from meshlane import Mesh
 import numpy as np
 
 from .._common import warn
@@ -43,7 +46,7 @@ def _zone_topology(group):
     ]
 
 
-def read(filename):
+def read(filename: str | PathLike[str]) -> Mesh:
     import h5py
 
     try:
