@@ -8,6 +8,7 @@ from os import PathLike
 from typing import IO
 
 import numpy as np
+from numpy.typing import NDArray
 
 from ..__about__ import __version__
 from .._common import num_nodes_per_cell, warn
@@ -16,7 +17,7 @@ from .._files import is_buffer, open_file
 from .._helpers import register_format
 from .._mesh import CellBlock, Mesh
 
-abaqus_to_meshio_type = {
+abaqus_to_meshio_type: dict[str, str] = {
     # trusses
     "T2D2": "line",
     "T2D2H": "line",
@@ -97,7 +98,7 @@ abaqus_to_meshio_type = {
 # A plain reverse of abaqus_to_meshio_type would keep the *last* key seen per
 # value, which yields non-canonical names (hexahedron -> C3D8RH, quad -> CAX4P,
 # line -> B31H). Every name below is also a key above, so writing round-trips.
-meshio_to_abaqus_type = {
+meshio_to_abaqus_type: dict[str, str] = {
     "line": "B31",
     "line3": "B32",
     "triangle": "S3",
@@ -148,11 +149,18 @@ abaqus_to_meshio_type.update(
 
 # Non-mesh elements (connectors, springs, dashpots, masses, couplings, joints,
 # gaps): not cells, skipped on read.
-_NON_MESH_ELEMENTS = {"MASS", "ROTARYI"}
-_NON_MESH_PREFIXES = ("CONN", "SPRING", "DASHPOT", "DCOUP", "JOINT", "GAP")
+_NON_MESH_ELEMENTS: set[str] = {"MASS", "ROTARYI"}
+_NON_MESH_PREFIXES: tuple[str, ...] = (
+    "CONN",
+    "SPRING",
+    "DASHPOT",
+    "DCOUP",
+    "JOINT",
+    "GAP",
+)
 
 
-def _is_non_mesh(etype):
+def _is_non_mesh(etype: str) -> bool:
     return etype in _NON_MESH_ELEMENTS or etype.startswith(_NON_MESH_PREFIXES)
 
 
@@ -166,7 +174,7 @@ _EMPTY_PART = {
 }
 
 
-def read(filename: str | PathLike[str] | IO[bytes]):
+def read(filename: str | PathLike[str] | IO[bytes]) -> Mesh:
     """Reads a Abaqus inp file."""
     # A passed-in buffer is read as-is.
     if is_buffer(filename, "r"):
@@ -209,7 +217,7 @@ def _resolve(keys_sorted, vals_sorted, data):
     return vals_sorted[pos]
 
 
-def read_buffer(f):
+def read_buffer(f: IO[str]) -> Mesh:
     # nodes
     points = []
     point_ids = {}
@@ -583,7 +591,7 @@ def read_buffer(f):
     )
 
 
-def _ends_block(line):
+def _ends_block(line: str) -> bool:
     """An Abaqus data block ends at a real keyword line (`*...`).
 
     `**` comment lines may appear *inside* a block (e.g. splitting a long
@@ -592,7 +600,12 @@ def _ends_block(line):
     return line.startswith("*") and not line.startswith("**")
 
 
-def _read_nodes(f, points=None, point_ids=None, counter=0):
+def _read_nodes(
+    f: IO[str],
+    points: list[list[float]] | None = None,
+    point_ids: dict[int, int] | None = None,
+    counter: int = 0,
+):
     if points is None:
         points = []
     else:
@@ -620,7 +633,7 @@ def _read_nodes(f, points=None, point_ids=None, counter=0):
     return points, point_ids, counter, line
 
 
-def _skip_block(f):
+def _skip_block(f: IO[str]):
     # Read and discard the current data block; return the keyword line that ends
     # it (or an empty string at EOF).
     while True:
@@ -676,7 +689,12 @@ def _read_cells(f, params_map):
     return cell_type, rows, line
 
 
-def merge(mesh, points, cells, point_sets):
+def merge(
+    mesh: Mesh,
+    points: np.ndarray,
+    cells: list[CellBlock],
+    point_sets: dict[str, NDArray[np.integer]],
+) -> tuple[np.ndarray, list[CellBlock]]:
     """Append an external :class:`Mesh` (from *INCLUDE) into the current
     ``points`` array and ``cells`` list, offsetting node indices."""
     ext_points = np.asarray(mesh.points, dtype=float)
@@ -797,7 +815,7 @@ def _instance_transform(coords, data_lines):
     return coords
 
 
-def _read_part(f, line):
+def _read_part(f: IO[str], line):
     """Read a `*Part` block (local node/element numbering) into a template dict."""
     name = get_param_map(line, required_keys=["NAME"]).get("NAME")
     node_ids, coords = [], []
@@ -878,7 +896,10 @@ def _read_part(f, line):
 
 
 def write(
-    filename, mesh: Mesh, float_fmt: str = ".16e", translate_cell_names: bool = True
+    filename: str | PathLike[str],
+    mesh: Mesh,
+    float_fmt: str = ".16e",
+    translate_cell_names: bool = True,
 ) -> None:
     with open_file(filename, "wt") as f:
         f.write("*HEADING\n")
