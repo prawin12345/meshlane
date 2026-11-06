@@ -4,6 +4,7 @@ I/O for h5m, cf.
 """
 
 from datetime import datetime
+from os import PathLike
 
 import numpy as np
 
@@ -18,7 +19,7 @@ from .._mesh import CellBlock, Mesh
 #     return [x == '1' for x in bin_string[::-1]]
 
 
-def read(filename):
+def read(filename: str | PathLike[str]) -> Mesh:
     import h5py
 
     f = h5py.File(filename, "r")
@@ -113,7 +114,13 @@ def read(filename):
     )
 
 
-def write(filename, mesh, add_global_ids=True, compression="gzip", compression_opts=4):
+def write(
+    filename: str | PathLike[str],
+    mesh: Mesh,
+    add_global_ids: bool = True,
+    compression: str = "gzip",
+    compression_opts: int = 4,
+) -> None:
     import h5py
 
     f = h5py.File(filename, "w")
