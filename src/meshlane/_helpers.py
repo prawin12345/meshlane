@@ -128,7 +128,6 @@ def write_points_cells(
     point_sets: dict[str, np.ndarray] | None = None,
     cell_sets: dict[str, list[np.ndarray]] | None = None,
     file_format: str | None = None,
-    **kwargs,
 ) -> None:
     points = np.asarray(points)
     mesh = Mesh(
@@ -140,7 +139,7 @@ def write_points_cells(
         point_sets=point_sets,
         cell_sets=cell_sets,
     )
-    mesh.write(filename, file_format=file_format, **kwargs)
+    mesh.write(filename, file_format=file_format)
 
 
 def _pick_best_format(file_formats, mesh):

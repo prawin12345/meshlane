@@ -14,8 +14,9 @@ so the cells are rebuilt from the faces as for .msh files.
 
 from os import PathLike
 
-from meshlane import Mesh
 import numpy as np
+
+from meshlane import Mesh
 
 from .._common import warn
 from .._exceptions import ReadError

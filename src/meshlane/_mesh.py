@@ -277,12 +277,11 @@ class Mesh:
         self,
         path_or_buf: str | PathLike[str],
         file_format: str | None = None,
-        **kwargs,
     ) -> None:
         # avoid circular import
         from ._helpers import write
 
-        write(path_or_buf, self, file_format, **kwargs)
+        write(path_or_buf, self, file_format)
 
     def get_cells_type(self, cell_type: str) -> NDArray[np.integer]:
         if not any(c.type == cell_type for c in self.cells):

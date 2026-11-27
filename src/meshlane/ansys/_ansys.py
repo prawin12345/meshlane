@@ -13,8 +13,8 @@ Files written by older meshlane versions (and by meshio) list the cell nodes in 
 cell sections instead; they are read as such.
 """
 
-from os import PathLike
 import re
+from os import PathLike
 
 import numpy as np
 
